@@ -11,6 +11,7 @@ scripts <- c(
   "scripts/01_build_fao.R",        # read + slim both FAO series, overlap check
   "scripts/02_us_trends.R",        # Act 1: U.S. calories, animal and plant breakdowns
   "scripts/03_meat_ers.R",         # Act 1: century of meat + FAO/ERS cross-check
+  "scripts/03b_meat_race.R",       # Act 1: animated meat race + 1909 still (needs gganimate, gifski)
   "scripts/04_corn_ers.R",         # Act 2: where U.S. corn goes
   "scripts/05_highincome.R",       # Act 3: wealthy-country comparison + significance tests
   "scripts/06_world_map.R"         # Act 3: world map, animal share of protein

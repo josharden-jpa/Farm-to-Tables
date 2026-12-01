@@ -222,6 +222,42 @@ fig10 <- hi |>
     face  = ifelse(levels(fct_reorder(hi$label, hi$total_protein_g)) == "United States", "bold", "plain")))
 save_fig(fig10, "fig_10_protein_by_source", width = 7.5, height = 10)
 
+# ---- fig_10b: presentation version, top 10 by total protein ----
+top10 <- hi |>
+  slice_max(total_protein_g, n = 10) |>
+  mutate(label = fct_reorder(label, total_protein_g))
+
+top10_long <- top10 |>
+  select(label, total_protein_g,
+         `Plant protein` = plant_protein_g, `Animal protein` = animal_protein_g) |>
+  pivot_longer(c(`Plant protein`, `Animal protein`), names_to = "source", values_to = "g") |>
+  mutate(source = factor(source, levels = c("Animal protein", "Plant protein")))
+
+us_axis <- levels(top10$label) == "United States"
+
+fig10b <- ggplot(top10_long, aes(g, label, fill = source)) +
+  geom_col(width = 0.75) +
+  geom_text(aes(label = round(g)), position = position_stack(vjust = 0.5),
+            color = "white", fontface = "bold", size = 4.5) +
+  geom_text(data = top10,
+            aes(x = total_protein_g, y = label, label = paste0(round(total_protein_g), " g")),
+            inherit.aes = FALSE, hjust = -0.15, size = 4.5, color = "grey20") +
+  scale_fill_manual(values = c(`Animal protein` = col_animal, `Plant protein` = col_plant)) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "The 10 high-income countries with the most protein",
+       subtitle = paste0("Protein supply, grams per person per day, ", yrs),
+       x = NULL, y = NULL, fill = NULL,
+       caption = "Source: FAOSTAT Food Balances. High-income countries, population 1M+. Supply, not intake.") +
+  theme_dwv() +
+  theme(legend.position = "top", legend.justification = "left",
+        panel.grid.major.y = element_blank(),
+        axis.text.x = element_blank(),
+        axis.text.y = element_text(size = 13,
+                                   color = ifelse(us_axis, col_us, "grey30"),
+                                   face  = ifelse(us_axis, "bold", "plain")))
+
+save_fig(fig10b, "fig_10b_protein_top10_presentation", width = 10, height = 6)
+
 # ---- fig_11: of pulses used for food or feed, share going to people ----
 fig11 <- hi |>
   mutate(label = fct_reorder(label, pulse_pct_food)) |>
